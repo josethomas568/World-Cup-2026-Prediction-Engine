@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Environment & secrets — never commit API keys
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+**/secrets/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Build / logs / temp
+dist/
+build/
+*.log
+.cache/
+.tmp/
+*.tmp
