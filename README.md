@@ -124,4 +124,4 @@ or a different OpenRouter `:free` model).
 
 ---
 
-Built by Claude (Anthropic) · June 2026
+Developed by Jose Thomas using Claude.
