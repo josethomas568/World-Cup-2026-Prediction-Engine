@@ -1,4 +1,4 @@
-# ⚽ World Cup 2026 — AI Prediction Engine
+# World Cup 2026 — AI Prediction Engine
 
 A standalone, zero-dependency web app. Open `index.html` in any browser — no server, no install required.
 
