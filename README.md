@@ -1,43 +1,10 @@
-# World Cup 2026 — AI Prediction Engine
+# World Cup 2026 prediction engine
 
-A standalone, zero-dependency web app. Open `index.html` in any browser — no server, no install required.
+A web app that predicts matches and simulates the group stage of the 2026 World Cup, for all 48 teams. It is one HTML file with no dependencies.
 
----
+The model blends Elo ratings, recent form and FIFA rankings, estimates scorelines with a Poisson-style goal rate, and runs Monte Carlo simulations of each group.
 
-## How to Run
-
-### Option 1 — Just open the file (simplest)
-Double-click `index.html`. Works in Chrome, Firefox, Safari, Edge.
-
-> ℹ️ **AI Analysis is optional.** The app works fully without it using a built-in
-> statistical model. To enable a written expert report, pick a provider and paste your own
-> API key on the Match Predictor tab — **free tiers are supported and selected by default**
-> (see the AI section and security note below).
-
----
-
-### Option 2 — Python (recommended, already installed on most machines)
-```bash
-cd wc2026
-python -m http.server 8080
-```
-Then open: **http://localhost:8080**
-
----
-
-### Option 3 — Node.js
-```bash
-cd wc2026
-npx serve .
-```
-Then open the URL it gives you (usually **http://localhost:3000**).
-
----
-
-### Option 4 — VS Code Live Server
-Install the **Live Server** extension, right-click `index.html` → **Open with Live Server**.
-
----
+**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results. This repository does not compare the predictions with the real results yet. That is the next step.
 
 ## Features
 
@@ -47,11 +14,11 @@ Install the **Live Server** extension, right-click `index.html` → **Open with 
 | **Correct groups** | Groups A–L exactly as drawn (A: Mexico, South Korea, South Africa, Czechia… etc.) |
 | **Match Predictor** | Composite Elo + form + FIFA rankings + H2H model |
 | **Predicted scoreline** | Poisson-inspired goal estimate |
-| **Claude AI Analysis** | 3-paragraph tactical expert report per match |
+| **AI analysis (optional)** | 3-paragraph report per match, with your own API key |
 | **Group Simulator** | Monte Carlo group stage simulation with live standings |
 | **Tournament Favourites** | All 48 teams ranked by composite strength |
 | **All Teams Browser** | Search by team, coach, or player name; filter by confederation |
-| **Live ticker** | Real results from Group A & B (June 11–12) |
+| **Results ticker** | Real results from Groups A and B, June 11 to 12 |
 
 ---
 
@@ -72,6 +39,14 @@ Draw probability calibrated by:
 
 Scoreline: Poisson-inspired goal rate from strength + form
 ```
+
+---
+
+## Run it
+
+Open `index.html` in any browser. There is nothing to install.
+
+To serve it locally instead, run `python -m http.server 8080` in this folder and open http://localhost:8080.
 
 ---
 
@@ -120,7 +95,7 @@ or a different OpenRouter `:free` model).
 - Official FIFA WC 2026 group draw (December 5, 2025, Washington D.C.)
 - FIFA rankings (April 2026 official update)
 - Team strength compiled from FIFA rankings, recent competitive results, and WC qualification form
-- Live ticker: actual Group A & B results (June 11–12, 2026)
+- Results ticker: actual Group A & B results (June 11–12, 2026)
 
 ---
 
