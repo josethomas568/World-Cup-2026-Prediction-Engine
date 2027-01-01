@@ -4,7 +4,9 @@ A web app that predicts matches and simulates the group stage of the 2026 World 
 
 The model compares two teams on FIFA points, recent form and a strength index, turns that into goal rates, and gets the win, draw and score chances from a Poisson goal model. The group simulator plays the full group stage 10,000 times.
 
-**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results. The predictions are not compared with the real results yet. The plan and the pass marks are in [EVALUATION_PLAN.md](EVALUATION_PLAN.md), written before the results were used.
+**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results.
+
+**Compared with the real results:** on 76 matches from June 19, the model is clearly better than no skill (ranked probability score 0.163 against 0.234, lower is better) and better than the first version (0.184). But FIFA points alone did slightly better (0.151), so the hand-typed strength and form did not help. Three of the four pass marks are met. See the [results](evaluation/RESULTS.md) and the [plan](EVALUATION_PLAN.md), which was written before the results were used.
 
 ## Features
 

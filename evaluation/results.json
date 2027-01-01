@@ -1,0 +1,98 @@
+{
+  "mainSet": {
+    "matches": 76,
+    "draws": 19,
+    "methods": {
+      "model": {
+        "rps": 0.16300110031797765,
+        "logLoss": 0.8776626283340436,
+        "accuracy": 0.618421052631579
+      },
+      "noSkill": {
+        "rps": 0.23440024891874914,
+        "logLoss": 1.0824602043521407,
+        "accuracy": null,
+        "modelMinusThis": {
+          "diff": -0.07139914860077128,
+          "low": -0.09833707188403178,
+          "high": -0.044159258202312826
+        }
+      },
+      "old": {
+        "rps": 0.1843806629968802,
+        "logLoss": 0.9540440905459944,
+        "accuracy": 0.6052631578947368,
+        "modelMinusThis": {
+          "diff": -0.02137956267890255,
+          "low": -0.0375167991065159,
+          "high": -0.005553721771439181
+        }
+      },
+      "fifaOnly": {
+        "rps": 0.15065297863439006,
+        "logLoss": 0.8370936507705171,
+        "accuracy": 0.631578947368421,
+        "modelMinusThis": {
+          "diff": 0.012348121683587666,
+          "low": -0.003124700396056666,
+          "high": 0.02660926971516872
+        }
+      }
+    },
+    "favourite": {
+      "predicted": 0.5442021203265536,
+      "won": 0.618421052631579
+    }
+  },
+  "passMarks": {
+    "1 better than no skill": true,
+    "2 better than the old formula": true,
+    "3 better than FIFA points only": false,
+    "4 favourite within 10 points": true
+  },
+  "allMatches": {
+    "matches": 104,
+    "draws": 29,
+    "methods": {
+      "model": {
+        "rps": 0.16222319659116996,
+        "logLoss": 0.8954590625821036,
+        "accuracy": 0.6153846153846154
+      },
+      "noSkill": {
+        "rps": 0.23064953266237695,
+        "logLoss": 1.092630298973437,
+        "accuracy": null,
+        "modelMinusThis": {
+          "diff": -0.06842633607120675,
+          "low": -0.09069971415072738,
+          "high": -0.04580585171352372
+        }
+      },
+      "old": {
+        "rps": 0.177191401855121,
+        "logLoss": 0.9437465942122155,
+        "accuracy": 0.6057692307692307,
+        "modelMinusThis": {
+          "diff": -0.014968205263951028,
+          "low": -0.02744369542567905,
+          "high": -0.0025466484346759544
+        }
+      },
+      "fifaOnly": {
+        "rps": 0.1532249367012384,
+        "logLoss": 0.8664181974423737,
+        "accuracy": 0.625,
+        "modelMinusThis": {
+          "diff": 0.008998259889931576,
+          "low": -0.004097824073194805,
+          "high": 0.02143581986767073
+        }
+      }
+    },
+    "favourite": {
+      "predicted": 0.5462278136225938,
+      "won": 0.6153846153846154
+    }
+  }
+}
