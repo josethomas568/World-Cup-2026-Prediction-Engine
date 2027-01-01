@@ -21,5 +21,5 @@ This is a static, client-side web app (`index.html`). It has no backend and stor
 
 ### Other
 
-- All dynamic HTML built from the Anthropic API response is HTML-escaped before insertion.
+- All dynamic HTML built from the AI provider response is HTML-escaped before insertion.
 - The only third-party resource loaded is Google Fonts over HTTPS.

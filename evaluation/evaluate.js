@@ -4,6 +4,11 @@
 const fs = require('fs');
 const { predictOld } = require('./old_model.js');
 const A = require('./load_app.js')();
+// The planned score uses the team data of June 18, 2026. The app data was corrected later.
+const JUNE18 = require('./team_inputs_2026-06-18.json');
+const CURRENT = Object.fromEntries(Object.entries(A.TEAMS).map(([k, d]) => [k, { fifa: d.fifa, str: d.str, form: d.form }]));
+function useInputs(data) { for (const k of Object.keys(data)) Object.assign(A.TEAMS[k], data[k]); }
+useInputs(JUNE18);
 const MAIN_SET_START = '2026-06-19', BOOT = 10000, SEED = 2026;
 const ALIAS = { 'USA': 'United States', 'Bosnia & Herzegovina': 'Bosnia and Herzegovina',
   'Bosnia-Herzegovina': 'Bosnia and Herzegovina', 'Czech Republic': 'Czechia', 'Türkiye': 'Turkey',
@@ -81,7 +86,11 @@ function load(file) {
 if (require.main === module) {
   const matches = load(process.argv[2]), bad = check(matches);
   if (bad.length) { console.error('Data check failed:\n' + bad.join('\n')); process.exit(1); }
-  const main = score(matches.filter(m => m.date >= MAIN_SET_START));
-  console.log(JSON.stringify({ mainSet: main, passMarks: marks(main), allMatches: score(matches) }, null, 2));
+  const late = matches.filter(m => m.date >= MAIN_SET_START), main = score(late);
+  const out = { mainSet: main, passMarks: marks(main), allMatches: score(matches) };
+  useInputs(CURRENT);
+  out.notPlanned = { note: 'App data after the corrections of January 2027. Not a planned test.',
+    mainSet: score(late), allMatches: score(matches) };
+  console.log(JSON.stringify(out, null, 2));
 }
 module.exports = { rps, check, score, marks, forecasts, seeded, A };

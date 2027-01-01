@@ -60,3 +60,11 @@ test('10,000 simulations: totals are correct and agree with exact chances', () =
     assert.ok(Math.abs(r.pts - exact) < 0.12, `${r.t} ${r.pts} ${exact}`);
   }
 });
+test('team data is complete: 48 teams, 4 different players each, no coach used twice', () => {
+  assert.strictEqual(teams.length, 48);
+  assert.deepStrictEqual(Object.values(A.GROUPS).flat().sort(), [...teams].sort());
+  assert.strictEqual(new Set(teams.map(t => A.TEAMS[t].coach)).size, 48);
+  const stars = teams.flatMap(t => [...A.TEAMS[t].stars]);
+  assert.strictEqual(stars.length, 192); assert.strictEqual(new Set(stars).size, 192);
+  for (const t of teams) assert.match(A.TEAMS[t].form.join(''), /^[wdl]{5}$/);
+});
