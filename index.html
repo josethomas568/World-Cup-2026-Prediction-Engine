@@ -471,38 +471,78 @@ function formScore(form){
   },0);
 }
 
+// Average goals per match at the 2014, 2018 and 2022 World Cups: 512 goals in 192 matches.
+const TOTAL_GOALS = 512/192;
+const MAX_GOALS = 12;
+
+// Expected score of team A (win = 1, draw = 0.5, loss = 0).
+// Each part compares the two teams, so blend(a,b) + blend(b,a) = 1.
+function blend(h, a){
+  const fifaExp = 1/(1+Math.pow(10,(a.fifa-h.fifa)/400));
+  const formPart = (1 + formScore(h.form) - formScore(a.form))/2;
+  const strPart = (1 + (h.str - a.str)/100)/2;
+  return fifaExp*0.42 + formPart*0.28 + strPart*0.30;
+}
+
+function poisson(rate){
+  const p=[Math.exp(-rate)];
+  for(let k=1;k<=MAX_GOALS;k++) p.push(p[k-1]*rate/k);
+  const sum=p.reduce((x,y)=>x+y,0);
+  return p.map(x=>x/sum);
+}
+
+// Win, draw and loss chances, and the chance of each score, from two goal rates.
+function scoreTable(rateH, rateA){
+  const ph=poisson(rateH), pa=poisson(rateA);
+  let win=0, draw=0, loss=0;
+  const best={win:{p:-1},draw:{p:-1},loss:{p:-1}};
+  for(let i=0;i<=MAX_GOALS;i++) for(let j=0;j<=MAX_GOALS;j++){
+    const p=ph[i]*pa[j], k=i>j?'win':i===j?'draw':'loss';
+    if(i>j) win+=p; else if(i===j) draw+=p; else loss+=p;
+    if(p>best[k].p) best[k]={p,i,j};
+  }
+  return {win,draw,loss,best};
+}
+
+// Find the goal rates that give the expected score `target`, with TOTAL_GOALS fixed.
+function goalRates(target){
+  if(target<0.5){ const [x,y]=goalRates(1-target); return [y,x]; }
+  let lo=0.5, hi=1;
+  for(let n=0;n<40;n++){
+    const mid=(lo+hi)/2, t=scoreTable(TOTAL_GOALS*mid, TOTAL_GOALS*(1-mid));
+    if(t.win+t.draw/2<target) lo=mid; else hi=mid;
+  }
+  return [TOTAL_GOALS*lo, TOTAL_GOALS*(1-lo)];
+}
+
 function predict(homeKey, awayKey, stage="Group Stage"){
   const h=TEAMS[homeKey], a=TEAMS[awayKey];
   if(!h||!a) return null;
-  const eloDiff = h.fifa - a.fifa;
-  const eloExpH = 1/(1+Math.pow(10,-eloDiff/400));
-  const hForm = formScore(h.form);
-  const aForm = formScore(a.form);
-  const hStrN = h.str/100;
-  const aStrN = a.str/100;
-  const compH = eloExpH*0.42 + hForm*0.28 + hStrN*0.18 + (hStrN-aStrN+1)/2*0.12;
+  // Always calculate in one fixed order, then turn the result around if necessary.
+  // Thus the two team orders give exactly the same numbers.
+  const flip = homeKey > awayKey;
+  const [r1,r2] = goalRates(flip ? blend(a,h) : blend(h,a));
+  const t = scoreTable(r1,r2);
+  const et = scoreTable(r1/3,r2/3);            // extra time: 30 of 90 minutes
+  const adv1 = t.win + t.draw*(et.win + et.draw/2);  // penalties: 50-50
+  const homeP = flip?t.loss:t.win, awayP = flip?t.win:t.loss;
+  const level = Math.abs(homeP-awayP)<1e-9;
+  const key = level||t.draw>=Math.max(homeP,awayP) ? 'draw' : homeP>awayP ? 'home' : 'away';
+  // The score shown is the most likely score for the result that the app names.
+  const b = key==='draw' ? t.best.draw : (key==='home')!==flip ? t.best.win : t.best.loss;
   const isKO = !stage.includes("Group");
-  const rawDraw = isKO ? 0.14 : 0.28 - Math.abs(eloDiff)*0.00007;
-  const draw = Math.max(0.07, Math.min(0.30, rawDraw));
-  const rem = 1-draw;
-  const hW = compH*rem;
-  const aW = (1-compH)*rem;
-  const tot = hW+draw+aW;
-  const homeWin = hW/tot, drawP = draw/tot, awayWin = aW/tot;
-  const hGoalRate = (h.str/100)*1.85 + hForm*0.55;
-  const aGoalRate = (a.str/100)*1.85 + aForm*0.55;
-  const hG = Math.round(hGoalRate*homeWin + hGoalRate*0.45*drawP);
-  const aG = Math.round(aGoalRate*awayWin + aGoalRate*0.45*drawP);
-  const winner = homeWin>=drawP&&homeWin>=awayWin ? homeKey : awayWin>=drawP&&awayWin>=homeWin ? awayKey : "Draw";
-  const h2hM = Math.floor(Math.random()*20+2);
   return {
-    homeWin:(homeWin*100).toFixed(1),
-    draw:(drawP*100).toFixed(1),
-    awayWin:(awayWin*100).toFixed(1),
-    winner, hG, aG,
-    confidence:Math.round(Math.max(homeWin,drawP,awayWin)*100),
-    hForm:Math.round(hForm*100), aForm:Math.round(aForm*100),
-    eloDiff, h2hM,
+    probs:{home:homeP, draw:t.draw, away:awayP},
+    goalsH:flip?r2:r1, goalsA:flip?r1:r2,
+    homeWin:(homeP*100).toFixed(1),
+    draw:(t.draw*100).toFixed(1),
+    awayWin:(awayP*100).toFixed(1),
+    winner: key==='home'?homeKey:key==='away'?awayKey:"Draw",
+    hG:flip?b.j:b.i, aG:flip?b.i:b.j,
+    advance: isKO ? {home:flip?1-adv1:adv1, away:flip?adv1:1-adv1} : null,
+    confidence:Math.round((key==='draw'?t.draw:Math.max(homeP,awayP))*100),
+    hForm:Math.round(formScore(h.form)*100), aForm:Math.round(formScore(a.form)*100),
+    fifaDiff:h.fifa-a.fifa,
     hFifa:h.fifa, aFifa:a.fifa
   };
 }
