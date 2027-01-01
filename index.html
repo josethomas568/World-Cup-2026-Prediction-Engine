@@ -252,7 +252,7 @@ optgroup{color:var(--txt3);font-weight:600}
 <div class="header">
   <div class="badge">⚽ FIFA World Cup 2026 · Official 48 Teams · All 12 Groups</div>
   <h1 class="h1">World Cup <span>2026</span><br>Prediction Engine</h1>
-  <p class="sub">Composite model: Elo ratings · rolling form · FIFA rankings · H2H · AI expert analysis. All official groups A–L from the December 5, 2025 draw.</p>
+  <p class="sub">Model: FIFA ranking points · recent form · strength index · goal model · optional AI analysis. All official groups A–L from the December 5, 2025 draw.</p>
 </div>
 
 <!-- LIVE TICKER -->
@@ -346,14 +346,14 @@ optgroup{color:var(--txt3);font-weight:600}
 <!-- ══════════════════════════════════════════════════════ TAB: GROUPS -->
 <div id="tab-groups" style="display:none">
   <div class="sec-title">🏟️ Group Stage · 12 Groups · 48 Teams</div>
-  <p class="sec-sub">Click a group to expand. Hit "Simulate" to run a probabilistic Monte Carlo group stage projection. Results update each time.</p>
+  <p class="sec-sub">Click a group to expand. Click "Simulate" to play the full group stage 10,000 times and see how often each team advances.</p>
   <div class="groups-grid" id="groups-container"></div>
 </div>
 
 <!-- ══════════════════════════════════════════════════════ TAB: FAVOURITES -->
 <div id="tab-favourites" style="display:none">
   <div class="sec-title">🏆 Tournament Favourites</div>
-  <p class="sec-sub">Top contenders ranked by composite model strength score (Elo + form + historical WC performance). Click any card to predict their match.</p>
+  <p class="sec-sub">Top contenders ranked by strength index, a 0 to 100 rating set by hand. Click any card to predict their match.</p>
   <div class="fav-grid" id="fav-grid"></div>
   <div class="divider"></div>
   <div class="sec-title">📊 Full Strength Rankings — All 48 Teams</div>
@@ -548,6 +548,81 @@ function predict(homeKey, awayKey, stage="Group Stage"){
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// GROUP STAGE SIMULATION (Monte Carlo)
+// ═══════════════════════════════════════════════════════════════════════════
+const SIM_RUNS = 10000;
+
+// Order of a group: points, then the FIFA 2026 rules for teams level on points:
+// matches between those teams (points, goal difference, goals), then all matches
+// (goal difference, goals). Yellow and red cards are not simulated, so the last
+// step is FIFA points. games = [{i,j,x,y}], i and j = team numbers 0 to 3.
+function tableOf(ids, games){
+  const t={}; ids.forEach(i=>t[i]={pts:0,gd:0,gf:0});
+  for(const {i,j,x,y} of games){
+    if(!t[i]||!t[j]) continue;
+    t[i].gf+=x; t[j].gf+=y; t[i].gd+=x-y; t[j].gd+=y-x;
+    if(x>y) t[i].pts+=3; else if(x<y) t[j].pts+=3; else {t[i].pts++; t[j].pts++;}
+  }
+  return t;
+}
+function rankGroup(games, fifa){
+  const ids=[0,1,2,3], all=tableOf(ids,games);
+  const split=(set,same)=>{
+    const out=[]; set.forEach(i=>{const g=out.find(o=>same(o[0],i)); g?g.push(i):out.push([i]);}); return out;
+  };
+  const tied=set=>{
+    if(set.length===1) return set;
+    const t=tableOf(set,games);
+    const s=[...set].sort((a,b)=>t[b].pts-t[a].pts||t[b].gd-t[a].gd||t[b].gf-t[a].gf);
+    const parts=split(s,(a,b)=>t[a].pts===t[b].pts&&t[a].gd===t[b].gd&&t[a].gf===t[b].gf);
+    if(parts.length>1) return parts.flatMap(tied);
+    return s.sort((a,b)=>all[b].gd-all[a].gd||all[b].gf-all[a].gf||fifa[b]-fifa[a]);
+  };
+  const byPts=[...ids].sort((a,b)=>all[b].pts-all[a].pts);
+  return {order:split(byPts,(a,b)=>all[a].pts===all[b].pts).flatMap(tied), all};
+}
+
+function drawFrom(cdf, rng){
+  const u=rng(); let k=0;
+  while(k<cdf.length-1 && u>=cdf[k]) k++;
+  return k;
+}
+
+// Play all 12 groups `runs` times. The 8 best third-placed teams also advance,
+// so one group cannot be simulated alone.
+function simulateGroups(runs=SIM_RUNS, rng=Math.random){
+  const cdf=rate=>{let c=0; return poisson(rate).map(x=>c+=x);};
+  const groups=Object.entries(GROUPS).map(([g,teams])=>{
+    const games=[];
+    for(let i=0;i<4;i++) for(let j=i+1;j<4;j++){
+      const p=predict(teams[i],teams[j]);
+      games.push({i,j,ci:cdf(p.goalsH),cj:cdf(p.goalsA)});
+    }
+    return {g,teams,games,fifa:teams.map(t=>TEAMS[t].fifa),
+      n:teams.map(()=>({first:0,top2:0,advance:0,pts:0}))};
+  });
+  for(let run=0;run<runs;run++){
+    const thirds=[];
+    for(const G of groups){
+      const {order,all}=rankGroup(G.games.map(m=>({i:m.i,j:m.j,x:drawFrom(m.ci,rng),y:drawFrom(m.cj,rng)})),G.fifa);
+      order.forEach((i,pos)=>{
+        const n=G.n[i]; n.pts+=all[i].pts;
+        if(pos===0) n.first++;
+        if(pos<2){ n.top2++; n.advance++; }
+        if(pos===2) thirds.push({n,...all[i],fifa:G.fifa[i]});
+      });
+    }
+    thirds.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||b.fifa-a.fifa);
+    thirds.slice(0,8).forEach(t=>t.n.advance++);
+  }
+  const out={};
+  for(const G of groups) out[G.g]=G.teams
+    .map((t,i)=>({t,first:G.n[i].first/runs,top2:G.n[i].top2/runs,advance:G.n[i].advance/runs,pts:G.n[i].pts/runs}))
+    .sort((a,b)=>b.advance-a.advance||b.pts-a.pts);
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // LIVE TICKER
 // ═══════════════════════════════════════════════════════════════════════════
 const TICKER_ITEMS = [
@@ -653,7 +728,7 @@ async function runPrediction(){
 
 function renderResults(homeKey, awayKey, h, a, p, stage){
   const isKO = !stage.includes("Group");
-  const winnerLabel = p.winner==="Draw" ? "Match ends level" : `${p.winner} wins`;
+  const winnerLabel = p.winner==="Draw" ? "Most likely result: draw" : `Most likely result: ${p.winner} win`;
   const w = (k)=>p.winner===k?'winner':'';
   return `
   <div class="results">
@@ -687,7 +762,8 @@ function renderResults(homeKey, awayKey, h, a, p, stage){
       <div class="verd-eye">🤖 Model Prediction · ${stage}</div>
       <div class="verd-score">${p.hG} – ${p.aG}</div>
       <div class="verd-winner">${winnerLabel}</div>
-      <div class="verd-conf">Model confidence: ${p.confidence}% · Elo diff: ${p.eloDiff>0?'+':''}${p.eloDiff} pts · Group ${TEAM_GROUP[homeKey]||'?'} vs Group ${TEAM_GROUP[awayKey]||'?'}</div>
+      ${p.advance?`<div class="verd-conf">Chance to win the tie, with extra time and penalties: ${homeKey} ${(p.advance.home*100).toFixed(1)}% · ${awayKey} ${(p.advance.away*100).toFixed(1)}%</div>`:''}
+      <div class="verd-conf">Chance of this result: ${p.confidence}% · FIFA points difference: ${p.fifaDiff>0?'+':''}${p.fifaDiff} · Group ${TEAM_GROUP[homeKey]||'?'} vs Group ${TEAM_GROUP[awayKey]||'?'}</div>
     </div>
     <div class="stat-grid">
       <div class="stat-box">
@@ -707,7 +783,7 @@ function renderResults(homeKey, awayKey, h, a, p, stage){
         <div class="stat-box-title">Key Context</div>
         <div class="stat-row2"><div class="stat-v b" style="font-size:12px">${h.coach.split(' ').slice(-1)[0]}</div><div class="stat-lbl">Manager</div><div class="stat-v r" style="font-size:12px">${a.coach.split(' ').slice(-1)[0]}</div></div>
         <div class="stat-row2"><div class="stat-v b" style="font-size:12px">${h.conf}</div><div class="stat-lbl">Conf.</div><div class="stat-v r" style="font-size:12px">${a.conf}</div></div>
-        <div class="stat-row2"><div style="font-size:20px">${h.flag}</div><div class="stat-lbl">H2H est. ~${p.h2hM} matches</div><div style="font-size:20px">${a.flag}</div></div>
+        <div class="stat-row2"><div class="stat-v b">${p.goalsH.toFixed(2)}</div><div class="stat-lbl">Expected goals</div><div class="stat-v r">${p.goalsA.toFixed(2)}</div></div>
       </div>
     </div>
     <div class="stat-grid">
@@ -838,7 +914,7 @@ function onProviderChange(){
 
 async function fetchAnalysis(homeKey, awayKey, h, a, p, stage){
   const sys = `You are an elite football analyst and World Cup 2026 expert. Write a sharp, data-driven scouting report in exactly 3 flowing prose paragraphs — no headers, no bullet points, no markdown. Para 1: tactical matchup. Para 2: key players and battles. Para 3: prediction verdict. Be specific, use football terminology, reference the stats given.`;
-  const user = `${homeKey} (FIFA:${h.fifa}, Form:${h.form.join('')}, Coach:${h.coach}, Style:${h.style}, Stars:${h.stars.join(', ')}) vs ${awayKey} (FIFA:${a.fifa}, Form:${a.form.join('')}, Coach:${a.coach}, Style:${a.style}, Stars:${a.stars.join(', ')}) in the ${stage} of the 2026 FIFA World Cup. Model: ${homeKey} ${p.homeWin}% | Draw ${p.draw}% | ${awayKey} ${p.awayWin}%. Predicted score: ${p.hG}–${p.aG}. Elo diff: ${p.eloDiff}. Write 3 tight paragraphs of expert analysis.`;
+  const user = `${homeKey} (FIFA:${h.fifa}, Form:${h.form.join('')}, Coach:${h.coach}, Style:${h.style}, Stars:${h.stars.join(', ')}) vs ${awayKey} (FIFA:${a.fifa}, Form:${a.form.join('')}, Coach:${a.coach}, Style:${a.style}, Stars:${a.stars.join(', ')}) in the ${stage} of the 2026 FIFA World Cup. Model: ${homeKey} ${p.homeWin}% | Draw ${p.draw}% | ${awayKey} ${p.awayWin}%. Predicted score: ${p.hG}–${p.aG}. FIFA points difference: ${p.fifaDiff}. Write 3 tight paragraphs of expert analysis.`;
   const apiKey = (document.getElementById('api-key')?.value || '').trim();
   if(!apiKey){ renderAiFallback(homeKey,awayKey,p,'Add an API key above (free options available) to enable AI analysis — see README'); return; }
   const providerId = document.getElementById('ai-provider').value;
@@ -869,7 +945,7 @@ function renderAiFallback(homeKey,awayKey,p,subText){
     ? 'neither side, with a draw the most likely outcome'
     : p.winner+'.';
   document.getElementById('ai-body').innerHTML =
-    `<div class="ai-body"><p>Statistical model above provides the core prediction. ${escapeHtml(homeKey)} vs ${escapeHtml(awayKey)} is a ${p.confidence>60?'fairly decisive':'evenly matched'} encounter on paper — the Elo and form data favour ${verdict}</p></div>`;
+    `<div class="ai-body"><p>Statistical model above provides the core prediction. ${escapeHtml(homeKey)} vs ${escapeHtml(awayKey)} is a ${p.confidence>60?'fairly decisive':'evenly matched'} encounter on paper — the FIFA points, form and strength data favour ${verdict}</p></div>`;
   document.querySelector('#ai-section .ai-sub').textContent = subText;
 }
 
@@ -883,7 +959,7 @@ function renderGroups(){
   <div class="g-card" id="gc-${g}">
     <div class="g-head" onclick="toggleGroup('${g}')">
       <div class="g-letter">Group ${g}</div>
-      <button class="g-sim-btn" onclick="event.stopPropagation();simulateGroup('${g}')">▶ Simulate</button>
+      <button class="g-sim-btn" onclick="event.stopPropagation();simulateGroup('${g}')">▶ Simulate 10,000×</button>
     </div>
     <div id="g-body-${g}">${renderGroupTeams(g,teams)}</div>
   </div>`).join('');
@@ -908,51 +984,26 @@ function toggleGroup(g){
 }
 
 function simulateGroup(g){
-  const teams = GROUPS[g];
-  const st = {};
-  teams.forEach(t=>{st[t]={pts:0,gf:0,ga:0,gd:0,w:0,d:0,l:0,played:0};});
-  for(let i=0;i<teams.length;i++){
-    for(let j=i+1;j<teams.length;j++){
-      const p = predict(teams[i],teams[j],'Group Stage');
-      const r = Math.random()*100;
-      let hS,aS;
-      if(r<parseFloat(p.homeWin)){
-        hS=p.hG>p.aG?p.hG:p.hG+1; aS=p.aG;
-        st[teams[i]].pts+=3;st[teams[i]].w++;st[teams[j]].l++;
-      } else if(r<parseFloat(p.homeWin)+parseFloat(p.draw)){
-        const s=Math.max(0,Math.round((p.hG+p.aG)/2));
-        hS=s;aS=s;
-        st[teams[i]].pts++;st[teams[j]].pts++;
-        st[teams[i]].d++;st[teams[j]].d++;
-      } else {
-        hS=p.hG; aS=p.aG>p.hG?p.aG:p.aG+1;
-        st[teams[j]].pts+=3;st[teams[j]].w++;st[teams[i]].l++;
-      }
-      st[teams[i]].gf+=hS;st[teams[i]].ga+=aS;st[teams[i]].gd+=hS-aS;st[teams[i]].played++;
-      st[teams[j]].gf+=aS;st[teams[j]].ga+=hS;st[teams[j]].gd+=aS-hS;st[teams[j]].played++;
-    }
-  }
-  const sorted = Object.entries(st).sort(([,a],[,b])=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf).map(([t,s])=>({t,...s}));
-  groupSims[g]=sorted;
+  Object.assign(groupSims, simulateGroups());
   document.getElementById('gc-'+g).classList.add('open');
-  showStandings(g);
+  // New numbers for every group that already shows a table.
+  Object.keys(GROUPS).forEach(k=>{ if(k===g||document.querySelector(`#g-body-${k} .tbl`)) showStandings(k); });
 }
 
 function showStandings(g){
-  const s = groupSims[g];
+  const s = groupSims[g], pc = x=>(x*100).toFixed(0)+'%';
   document.getElementById('g-body-'+g).innerHTML = `
   <div class="standings-wrap">
     <table class="tbl">
-      <thead><tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead>
+      <thead><tr><th>#</th><th>Team</th><th>Avg pts</th><th>1st</th><th>Top 2</th><th>Advance</th></tr></thead>
       <tbody>${s.map((r,i)=>`<tr class="${i<2?'qual':''}">
         <td><span class="td-rank ${i<2?'top':''}">${i+1}</span></td>
         <td>${TEAMS[r.t].flag} ${r.t.length>12?r.t.slice(0,11)+'…':r.t}</td>
-        <td>${r.played}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
-        <td class="${r.gd>0?'td-gd-pos':r.gd<0?'td-gd-neg':''}">${r.gd>0?'+':''}${r.gd}</td>
-        <td class="td-pts">${r.pts}</td>
+        <td>${r.pts.toFixed(1)}</td><td>${pc(r.first)}</td><td>${pc(r.top2)}</td>
+        <td class="td-pts">${pc(r.advance)}</td>
       </tr>`).join('')}</tbody>
     </table>
-    <div class="tbl-note">Top 2 advance automatically · Blue rows = qualified · Results are projected, not official</div>
+    <div class="tbl-note">${SIM_RUNS.toLocaleString('en-US')} simulations of all 12 groups · Advance = top 2, or one of the 8 best third places · Predictions, not results</div>
   </div>`;
 }
 

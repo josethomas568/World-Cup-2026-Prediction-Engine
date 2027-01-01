@@ -2,9 +2,9 @@
 
 A web app that predicts matches and simulates the group stage of the 2026 World Cup, for all 48 teams. It is one HTML file with no dependencies.
 
-The model blends Elo ratings, recent form and FIFA rankings, estimates scorelines with a Poisson-style goal rate, and runs Monte Carlo simulations of each group.
+The model compares two teams on FIFA points, recent form and a strength index, turns that into goal rates, and gets the win, draw and score chances from a Poisson goal model. The group simulator plays the full group stage 10,000 times.
 
-**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results. This repository does not compare the predictions with the real results yet. That is the next step.
+**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results. The predictions are not compared with the real results yet. The plan and the pass marks are in [EVALUATION_PLAN.md](EVALUATION_PLAN.md), written before the results were used.
 
 ## Features
 
@@ -12,11 +12,11 @@ The model blends Elo ratings, recent form and FIFA rankings, estimates scoreline
 |---|---|
 | **48 teams** | All official teams from the December 5, 2025 FIFA draw |
 | **Correct groups** | Groups A–L exactly as drawn (A: Mexico, South Korea, South Africa, Czechia… etc.) |
-| **Match Predictor** | Composite Elo + form + FIFA rankings + H2H model |
-| **Predicted scoreline** | Poisson-inspired goal estimate |
+| **Match Predictor** | Win, draw and loss chances from FIFA points, form and strength |
+| **Predicted scoreline** | The most likely score for the result that the app names |
 | **AI analysis (optional)** | 3-paragraph report per match, with your own API key |
-| **Group Simulator** | Monte Carlo group stage simulation with live standings |
-| **Tournament Favourites** | All 48 teams ranked by composite strength |
+| **Group Simulator** | 10,000 simulations of all 12 groups: chance to win the group, finish in the top 2, and advance |
+| **Tournament Favourites** | All 48 teams ranked by the strength index |
 | **All Teams Browser** | Search by team, coach, or player name; filter by confederation |
 | **Results ticker** | Real results from Groups A and B, June 11 to 12 |
 
@@ -24,27 +24,39 @@ The model blends Elo ratings, recent form and FIFA rankings, estimates scoreline
 
 ## Prediction Model
 
-The engine uses a **composite Elo model**:
+**Step 1: compare the teams.** Each part compares team A with team B, so the order of the teams does not change the answer.
 
-```
-P(homeWin) = weighted combination of:
-  - Elo expected score (FIFA points, 400-point scale)   → 42%
-  - Weighted form score (last 5 matches, recent = more) → 28%
-  - Normalized strength index                           → 18%
-  - Strength differential                               → 12%
+| Part | Weight |
+|---|---|
+| Expected score from FIFA points (400-point scale) | 42% |
+| Strength index difference | 30% |
+| Form difference (last 5 matches, recent matches count more) | 28% |
 
-Draw probability calibrated by:
-  - Stage (knockout = fewer draws, min 7%)
-  - Elo gap (bigger gap → less likely draw)
+**Step 2: goal rates.** The result of step 1 is the expected score of team A (win = 1, draw = 0.5). The model finds the two goal rates that give this value, with 2.67 goals per match in total. That is the average of the 2014, 2018 and 2022 World Cups.
 
-Scoreline: Poisson-inspired goal rate from strength + form
-```
+**Step 3: chances.** Two Poisson distributions give the chance of each score, and thus the win, draw and loss chances. In knockout matches, a draw goes to extra time (one third of the goal rates) and then to penalties (50-50).
+
+**Group simulation.** All 12 groups are played 10,000 times, because the 8 best third-placed teams also advance. Teams level on points are separated with the FIFA 2026 rules: first the matches between them, then all group matches. Cards are not simulated; FIFA points decide the last ties.
+
+### Limits
+
+- The strength index and the form are typed by hand, and the FIFA points are approximate. There is no separate Elo rating.
+- The weights were chosen by hand, not fitted to data.
+- There is no home advantage for Mexico, Canada and the United States.
+- The total number of goals is the same in each match, so large wins are less frequent than in reality.
+- A draw is almost never the most likely single result, because its chance is at most about 26%. Use the percentages, not only the named result.
+
+### Correction, January 2027
+
+The first version gave a different answer when the two teams were swapped, and the named winner changed in 25% of match-ups. It often showed a draw score beside a named winner, showed an invented number of head-to-head matches, and played each group only one time. These errors are corrected, and tests check them for all 2,256 ordered pairs of teams.
 
 ---
 
 ## Run it
 
 Open `index.html` in any browser. There is nothing to install.
+
+To run the tests, use `node --test` (Node 20 or later, no packages).
 
 To serve it locally instead, run `python -m http.server 8080` in this folder and open http://localhost:8080.
 
