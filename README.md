@@ -4,7 +4,7 @@ A web app that predicts matches and simulates the group stage of the 2026 World 
 
 The model compares two teams on FIFA points, recent form and a strength index, turns that into goal rates, and gets the win, draw and score chances from a Poisson goal model. The group simulator plays the full group stage 10,000 times.
 
-**Status:** built before and during the first days of the tournament. The data stops on June 12, 2026, so the app shows predictions, not final results.
+**Status:** built in June 2026, at the start of the tournament, and corrected in January 2027. The FIFA points are from June 11, before the tournament. The form and the strength index were saved on June 18, in its first week. The ticker shows some real results.
 
 **Compared with the real results:** on 76 matches from June 19, the model is clearly better than no skill (ranked probability score 0.163 against 0.234, lower is better) and better than the first version (0.184). But FIFA points alone did slightly better (0.151), so the hand-typed strength and form did not help. Three of the four pass marks are met. See the [results](evaluation/RESULTS.md) and the [plan](EVALUATION_PLAN.md), which was written before the results were used.
 
@@ -13,14 +13,14 @@ The model compares two teams on FIFA points, recent form and a strength index, t
 | Feature | Details |
 |---|---|
 | **48 teams** | All official teams from the December 5, 2025 FIFA draw |
-| **Correct groups** | Groups A–L exactly as drawn (A: Mexico, South Korea, South Africa, Czechia… etc.) |
+| **Correct groups** | Groups A–L of the tournament (A: Mexico, South Korea, South Africa, Czechia… etc.) |
 | **Match Predictor** | Win, draw and loss chances from FIFA points, form and strength |
 | **Predicted scoreline** | The most likely score for the result that the app names |
 | **AI analysis (optional)** | 3-paragraph report per match, with your own API key |
 | **Group Simulator** | 10,000 simulations of all 12 groups: chance to win the group, finish in the top 2, and advance |
 | **Tournament Favourites** | All 48 teams ranked by the strength index |
 | **All Teams Browser** | Search by team, coach, or player name; filter by confederation |
-| **Results ticker** | Real results from Groups A and B, June 11 to 12 |
+| **Results ticker** | Real results: first matches, semi-finals and final |
 
 ---
 
@@ -42,7 +42,7 @@ The model compares two teams on FIFA points, recent form and a strength index, t
 
 ### Limits
 
-- The strength index and the form are typed by hand, and the FIFA points are approximate. There is no separate Elo rating.
+- The strength index and the form are typed by hand, and were not checked against match records. There is no separate Elo rating.
 - The weights were chosen by hand, not fitted to data.
 - There is no home advantage for Mexico, Canada and the United States.
 - The total number of goals is the same in each match, so large wins are less frequent than in reality.
@@ -51,6 +51,8 @@ The model compares two teams on FIFA points, recent form and a strength index, t
 ### Correction, January 2027
 
 The first version gave a different answer when the two teams were swapped, and the named winner changed in 25% of match-ups. It often showed a draw score beside a named winner, showed an invented number of head-to-head matches, and played each group only one time. These errors are corrected, and tests check them for all 2,256 ordered pairs of teams.
+
+A review of the team data then corrected the FIFA points, 16 coaches and 44 players who were not in the final squads.
 
 ---
 
@@ -77,11 +79,11 @@ provider, optionally tweak the model id, and paste **your own** API key. The req
 
 | Provider | Default model | Free tier? | Get a key |
 |---|---|---|---|
-| **Google Gemini** ★ | `gemini-2.5-flash` | Yes — generous daily free quota | https://aistudio.google.com/apikey |
-| **OpenRouter** ★ | `deepseek/deepseek-chat-v3.1:free` | Yes — any model with a `:free` suffix | https://openrouter.ai/keys |
-| **Groq** ★ | `llama-3.3-70b-versatile` | Yes — free developer tier | https://console.groq.com/keys |
+| **Google Gemini** ★ | `gemini-3.8-flash` | Yes — generous daily free quota | https://aistudio.google.com/apikey |
+| **OpenRouter** ★ | `openrouter/free` | Yes — it picks a free model for each request | https://openrouter.ai/keys |
+| **Groq** ★ | `openai/gpt-oss-120b` | Yes — free developer tier | https://console.groq.com/keys |
 | Anthropic Claude | `claude-sonnet-4-6` | No (paid) | https://console.anthropic.com/settings/keys |
-| OpenAI | `gpt-4o-mini` | No (paid) | https://platform.openai.com/api-keys |
+| OpenAI | `gpt-6-luna` | No (paid) | https://platform.openai.com/api-keys |
 
 ★ = free tier. Gemini and OpenRouter are the most reliable for direct in-browser use.
 Free models have low rate limits (typically a few requests/minute) — fine for this app.
@@ -107,9 +109,10 @@ or a different OpenRouter `:free` model).
 
 ## Data Sources
 - Official FIFA WC 2026 group draw (December 5, 2025, Washington D.C.)
-- FIFA rankings (April 2026 official update)
-- Team strength compiled from FIFA rankings, recent competitive results, and WC qualification form
-- Results ticker: actual Group A & B results (June 11–12, 2026)
+- FIFA points: ranking of June 11, 2026, rounded, [as published here](https://pinpointzero.co.uk/wc-2026-rankings). The ranks agree with the [MLS list](https://www.mlssoccer.com/news/fifa-world-rankings-every-team-at-the-world-cup) of the same date
+- Coaches and players: squads at the start of the tournament, from [Wikipedia](https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads) and [Football365](https://www.football365.com/news/2026-world-cup-squads-full-48-teams-every-player). Tunisia changed its coach after its first match
+- Strength index and form: typed by hand
+- Results: [openfootball](https://github.com/openfootball/worldcup.json)
 
 ---
 

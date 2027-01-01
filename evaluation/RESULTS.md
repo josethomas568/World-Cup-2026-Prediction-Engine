@@ -29,7 +29,11 @@ On all 104 matches, the order of the four methods is the same: 0.153, 0.162, 0.1
 - The correction helped: the model is now better than the first version on the same team data.
 - The hand-typed strength and form made the forecast slightly worse. The interval of this difference includes zero, so 76 matches do not prove it.
 - The model is too careful. Favourites won more often than it said.
-- The app still uses the blend. To change the weights now, and then report a score on these same matches, would not be a fair test.
+- The app still uses the blend of the three parts. To change the weights now, and then report a score on these same matches, would not be a fair test.
+
+## Not planned: score with the corrected team data
+
+After this test, a review found that the FIFA points in the app were not the official ones. In 38 of 48 teams, the error was 20 points or more (Paraguay: 165). The app now uses the official ranking of June 11, 2026. The same model with the corrected points gives almost the same result on the main set: RPS 0.164 (before: 0.163), and FIFA points only 0.151 (before: 0.151). Mark 3 would still fail. This was done after the results were seen, so it is not a planned test.
 
 ## What this does not prove
 
@@ -41,4 +45,4 @@ On all 104 matches, the order of the four methods is the same: 0.153, 0.162, 0.1
 - Source: [openfootball/worldcup.json](https://github.com/openfootball/worldcup.json), file `2026/worldcup.json`, repository commit `80111f3`, 42,736 bytes, SHA-256 `0ae2c18109b5aa86bc11928b43586ca430c234804d5bbf808d2c3bf2051ecfca`. The file is not copied here.
 - All data checks in the plan passed. Knockout matches use the score after 90 minutes.
 - Separate Python code gave the same RPS for the model, FIFA points only and no skill.
-- Full numbers: [results.json](results.json). To make them again: `node evaluation/evaluate.js worldcup.json`.
+- Full numbers: [results.json](results.json). To make them again: `node evaluation/evaluate.js worldcup.json`. The planned score uses the team data of June 18, 2026, in `team_inputs_2026-06-18.json`.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>⚽ World Cup 2026 — AI Prediction Engine</title>
+<title>⚽ World Cup 2026 Prediction Engine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -255,9 +255,9 @@ optgroup{color:var(--txt3);font-weight:600}
   <p class="sub">Model: FIFA ranking points · recent form · strength index · goal model · optional AI analysis. All official groups A–L from the December 5, 2025 draw.</p>
 </div>
 
-<!-- LIVE TICKER -->
+<!-- RESULTS TICKER -->
 <div class="ticker-wrap">
-  <div class="ticker-label">🔴 Live</div>
+  <div class="ticker-label">📋 Results</div>
   <div class="ticker-scroll">
     <div class="ticker-inner" id="ticker"></div>
   </div>
@@ -279,7 +279,7 @@ optgroup{color:var(--txt3);font-weight:600}
       <div class="box-label">Team A</div>
       <div class="flag-big" id="flag-home">🇧🇷</div>
       <div class="team-name-big" id="name-home">Brazil</div>
-      <div class="team-meta" id="meta-home">FIFA 1840 · Str 93/100</div>
+      <div class="team-meta" id="meta-home">FIFA 1766 · Strength 92/100</div>
       <div class="form-dots" id="form-home"></div>
       <select id="sel-home" onchange="onTeamChange()"></select>
     </div>
@@ -293,7 +293,7 @@ optgroup{color:var(--txt3);font-weight:600}
       <div class="box-label">Team B</div>
       <div class="flag-big" id="flag-away">🇦🇷</div>
       <div class="team-name-big" id="name-away">Argentina</div>
-      <div class="team-meta" id="meta-away">FIFA 1871 · Str 96/100</div>
+      <div class="team-meta" id="meta-away">FIFA 1877 · Strength 95/100</div>
       <div class="form-dots" id="form-away"></div>
       <select id="sel-away" onchange="onTeamChange()"></select>
     </div>
@@ -314,7 +314,7 @@ optgroup{color:var(--txt3);font-weight:600}
     </div>
     <div class="ctrl-group">
       <label>Venue</label>
-      <select disabled><option>Neutral (All WC matches)</option></select>
+      <select disabled><option>Neutral (no home advantage in the model)</option></select>
     </div>
   </div>
 
@@ -394,65 +394,65 @@ const GROUPS = {
 
 const TEAMS = {
   // GROUP A
-  "Mexico":        {flag:"🇲🇽",fifa:1640,conf:"CONCACAF",str:71,form:["w","l","w","w","d"],color:"#006847",coach:"Javier Aguirre",style:"Tactical, organized",stars:["Santiago Giménez","Hirving Lozano","Edson Álvarez","Orbelín Pineda"]},
-  "South Korea":   {flag:"🇰🇷",fifa:1540,conf:"AFC",str:64,form:["w","w","d","l","w"],color:"#003478",coach:"Hong Myung-bo",style:"Organized, disciplined",stars:["Son Heung-min","Lee Kang-in","Kim Min-jae","Hwang Hee-chan"]},
-  "South Africa":  {flag:"🇿🇦",fifa:1410,conf:"CAF",str:54,form:["w","l","d","w","l"],color:"#007A4D",coach:"Hugo Broos",style:"Physical, counter-attack",stars:["Percy Tau","Ronwen Williams","Themba Zwane","Bongokuhle Hlongwane"]},
-  "Czechia":       {flag:"🇨🇿",fifa:1470,conf:"UEFA",str:60,form:["d","w","l","w","d"],color:"#D7141A",coach:"Ivan Hašek",style:"Organized, physical",stars:["Tomáš Souček","Patrik Schick","Vladimír Coufal","Matěj Jurásek"]},
+  "Mexico":        {flag:"🇲🇽",fifa:1687,conf:"CONCACAF",str:71,form:["w","l","w","w","d"],color:"#006847",coach:"Javier Aguirre",style:"Tactical, organized",stars:["Santiago Giménez","Raúl Jiménez","Edson Álvarez","Orbelín Pineda"]},
+  "South Korea":   {flag:"🇰🇷",fifa:1592,conf:"AFC",str:64,form:["w","w","d","l","w"],color:"#003478",coach:"Hong Myung-bo",style:"Organized, disciplined",stars:["Son Heung-min","Lee Kang-in","Kim Min-jae","Hwang Hee-chan"]},
+  "South Africa":  {flag:"🇿🇦",fifa:1428,conf:"CAF",str:54,form:["w","l","d","w","l"],color:"#007A4D",coach:"Hugo Broos",style:"Physical, counter-attack",stars:["Lyle Foster","Ronwen Williams","Themba Zwane","Teboho Mokoena"]},
+  "Czechia":       {flag:"🇨🇿",fifa:1506,conf:"UEFA",str:60,form:["d","w","l","w","d"],color:"#D7141A",coach:"Miroslav Koubek",style:"Organized, physical",stars:["Tomáš Souček","Patrik Schick","Vladimír Coufal","David Jurásek"]},
   // GROUP B
-  "Canada":        {flag:"🇨🇦",fifa:1530,conf:"CONCACAF",str:65,form:["d","w","l","d","w"],color:"#FF0000",coach:"Jesse Marsch",style:"High press, energetic",stars:["Alphonso Davies","Jonathan David","Cyle Larin","Tajon Buchanan"]},
-  "Bosnia and Herzegovina":{flag:"🇧🇦",fifa:1480,conf:"UEFA",str:58,form:["d","l","w","d","l"],color:"#002395",coach:"Sergej Barbarez",style:"Physical, counter",stars:["Edin Džeko","Miralem Pjanić","Sead Kolašinac","Ermedin Demirović"]},
-  "Qatar":         {flag:"🇶🇦",fifa:1390,conf:"AFC",str:50,form:["d","l","d","l","d"],color:"#8D1B3D",coach:"Marquez Lopez",style:"Possession, technical",stars:["Akram Afif","Almoez Ali","Hassan Al-Haydos","Abdulaziz Hatem"]},
-  "Switzerland":   {flag:"🇨🇭",fifa:1650,conf:"UEFA",str:72,form:["w","d","w","d","w"],color:"#FF0000",coach:"Murat Yakin",style:"Organized, defensive solid",stars:["Granit Xhaka","Xherdan Shaqiri","Yann Sommer","Ruben Vargas"]},
+  "Canada":        {flag:"🇨🇦",fifa:1559,conf:"CONCACAF",str:65,form:["d","w","l","d","w"],color:"#FF0000",coach:"Jesse Marsch",style:"High press, energetic",stars:["Alphonso Davies","Jonathan David","Cyle Larin","Tajon Buchanan"]},
+  "Bosnia and Herzegovina":{flag:"🇧🇦",fifa:1387,conf:"UEFA",str:58,form:["d","l","w","d","l"],color:"#002395",coach:"Sergej Barbarez",style:"Physical, counter",stars:["Edin Džeko","Amar Dedić","Sead Kolašinac","Ermedin Demirović"]},
+  "Qatar":         {flag:"🇶🇦",fifa:1450,conf:"AFC",str:50,form:["d","l","d","l","d"],color:"#8D1B3D",coach:"Julen Lopetegui",style:"Possession, technical",stars:["Akram Afif","Almoez Ali","Hassan Al-Haydos","Abdulaziz Hatem"]},
+  "Switzerland":   {flag:"🇨🇭",fifa:1650,conf:"UEFA",str:72,form:["w","d","w","d","w"],color:"#FF0000",coach:"Murat Yakin",style:"Organized, defensive solid",stars:["Granit Xhaka","Manuel Akanji","Gregor Kobel","Ruben Vargas"]},
   // GROUP C
-  "Brazil":        {flag:"🇧🇷",fifa:1840,conf:"CONMEBOL",str:92,form:["w","w","d","w","w"],color:"#009C3B",coach:"Dorival Júnior",style:"Samba flair, quick passing",stars:["Vinícius Jr.","Rodrygo","Alisson Becker","Endrick"]},
-  "Morocco":       {flag:"🇲🇦",fifa:1710,conf:"CAF",str:78,form:["w","w","d","w","l"],color:"#C1272D",coach:"Walid Regragui",style:"Compact defence, fast breaks",stars:["Achraf Hakimi","Hakim Ziyech","Sofyan Amrabat","Youssef En-Nesyri"]},
-  "Haiti":         {flag:"🇭🇹",fifa:1280,conf:"CONCACAF",str:43,form:["l","w","l","d","l"],color:"#00209F",coach:"Marc Collat",style:"Direct, physical",stars:["Duckens Nazon","Steeven Saba","Frantzdy Pierrot","Nicolas Gouchet"]},
-  "Scotland":      {flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",fifa:1560,conf:"UEFA",str:63,form:["w","d","w","l","d"],color:"#003078",coach:"Steve Clarke",style:"Direct, organized",stars:["Andrew Robertson","Scott McTominay","John McGinn","Lyndon Dykes"]},
+  "Brazil":        {flag:"🇧🇷",fifa:1766,conf:"CONMEBOL",str:92,form:["w","w","d","w","w"],color:"#009C3B",coach:"Carlo Ancelotti",style:"Samba flair, quick passing",stars:["Vinícius Jr.","Raphinha","Alisson Becker","Endrick"]},
+  "Morocco":       {flag:"🇲🇦",fifa:1755,conf:"CAF",str:78,form:["w","w","d","w","l"],color:"#C1272D",coach:"Mohamed Ouahbi",style:"Compact defence, fast breaks",stars:["Achraf Hakimi","Brahim Díaz","Sofyan Amrabat","Yassine Bounou"]},
+  "Haiti":         {flag:"🇭🇹",fifa:1293,conf:"CONCACAF",str:43,form:["l","w","l","d","l"],color:"#00209F",coach:"Sébastien Migné",style:"Direct, physical",stars:["Duckens Nazon","Jean-Ricner Bellegarde","Frantzdy Pierrot","Wilson Isidor"]},
+  "Scotland":      {flag:"🏴󠁧󠁢󠁳󠁣󠁴󠁿",fifa:1503,conf:"UEFA",str:63,form:["w","d","w","l","d"],color:"#003078",coach:"Steve Clarke",style:"Direct, organized",stars:["Andrew Robertson","Scott McTominay","John McGinn","Lyndon Dykes"]},
   // GROUP D
-  "United States": {flag:"🇺🇸",fifa:1670,conf:"CONCACAF",str:73,form:["w","w","d","w","w"],color:"#B22234",coach:"Mauricio Pochettino",style:"High press, physical",stars:["Christian Pulisic","Tyler Adams","Weston McKennie","Folarin Balogun"]},
-  "Australia":     {flag:"🇦🇺",fifa:1490,conf:"AFC",str:62,form:["w","w","d","l","w"],color:"#00843D",coach:"Tony Popovic",style:"Pressing, organized",stars:["Mathew Ryan","Harry Souttar","Martin Boyle","Mitchell Duke"]},
-  "Turkey":        {flag:"🇹🇷",fifa:1620,conf:"UEFA",str:71,form:["w","w","l","w","w"],color:"#E30A17",coach:"Vincenzo Montella",style:"Technical, attacking",stars:["Arda Güler","Hakan Çalhanoğlu","Kenan Yıldız","Zeki Çelik"]},
-  "Paraguay":      {flag:"🇵🇾",fifa:1340,conf:"CONMEBOL",str:52,form:["d","l","w","l","d"],color:"#D52B1E",coach:"Gustavo Alfaro",style:"Physical, defensive",stars:["Miguel Almirón","Junior Alonso","Julio Enciso","Ángel Romero"]},
+  "United States": {flag:"🇺🇸",fifa:1671,conf:"CONCACAF",str:73,form:["w","w","d","w","w"],color:"#B22234",coach:"Mauricio Pochettino",style:"High press, physical",stars:["Christian Pulisic","Tyler Adams","Weston McKennie","Folarin Balogun"]},
+  "Australia":     {flag:"🇦🇺",fifa:1579,conf:"AFC",str:62,form:["w","w","d","l","w"],color:"#00843D",coach:"Tony Popovic",style:"Pressing, organized",stars:["Mathew Ryan","Harry Souttar","Jackson Irvine","Nestory Irankunda"]},
+  "Turkey":        {flag:"🇹🇷",fifa:1606,conf:"UEFA",str:71,form:["w","w","l","w","w"],color:"#E30A17",coach:"Vincenzo Montella",style:"Technical, attacking",stars:["Arda Güler","Hakan Çalhanoğlu","Kenan Yıldız","Zeki Çelik"]},
+  "Paraguay":      {flag:"🇵🇾",fifa:1505,conf:"CONMEBOL",str:52,form:["d","l","w","l","d"],color:"#D52B1E",coach:"Gustavo Alfaro",style:"Physical, defensive",stars:["Miguel Almirón","Junior Alonso","Julio Enciso","Antonio Sanabria"]},
   // GROUP E
-  "Germany":       {flag:"🇩🇪",fifa:1790,conf:"UEFA",str:88,form:["w","w","w","w","d"],color:"#000000",coach:"Julian Nagelsmann",style:"Total football, gegenpressing",stars:["Florian Wirtz","Jamal Musiala","Kai Havertz","Joshua Kimmich"]},
-  "Ecuador":       {flag:"🇪🇨",fifa:1450,conf:"CONMEBOL",str:58,form:["w","d","w","l","w"],color:"#FFDA00",coach:"Sebastián Beccacece",style:"Organized, counter",stars:["Moisés Caicedo","Enner Valencia","Jeremy Sarmiento","Angelo Preciado"]},
-  "Ivory Coast":   {flag:"🇨🇮",fifa:1520,conf:"CAF",str:66,form:["w","w","l","d","w"],color:"#F77F00",coach:"Emerse Faé",style:"Athletic, attacking",stars:["Sébastien Haller","Franck Kessié","Nicolas Pépé","Simon Adingra"]},
-  "Curaçao":       {flag:"🇨🇼",fifa:1300,conf:"CONCACAF",str:44,form:["l","d","l","w","l"],color:"#003DA5",coach:"Arsène Wenger",style:"Technical, compact",stars:["Leandro Bacuna","Cuco Martina","Jurien Keli","Brandley Kuwas"]},
+  "Germany":       {flag:"🇩🇪",fifa:1736,conf:"UEFA",str:88,form:["w","w","w","w","d"],color:"#000000",coach:"Julian Nagelsmann",style:"Total football, gegenpressing",stars:["Florian Wirtz","Jamal Musiala","Kai Havertz","Joshua Kimmich"]},
+  "Ecuador":       {flag:"🇪🇨",fifa:1599,conf:"CONMEBOL",str:58,form:["w","d","w","l","w"],color:"#FFDA00",coach:"Sebastián Beccacece",style:"Organized, counter",stars:["Moisés Caicedo","Enner Valencia","Willian Pacho","Angelo Preciado"]},
+  "Ivory Coast":   {flag:"🇨🇮",fifa:1541,conf:"CAF",str:66,form:["w","w","l","d","w"],color:"#F77F00",coach:"Emerse Faé",style:"Athletic, attacking",stars:["Amad Diallo","Franck Kessié","Nicolas Pépé","Simon Adingra"]},
+  "Curaçao":       {flag:"🇨🇼",fifa:1295,conf:"CONCACAF",str:44,form:["l","d","l","w","l"],color:"#003DA5",coach:"Dick Advocaat",style:"Technical, compact",stars:["Leandro Bacuna","Tahith Chong","Jurien Gaari","Brandley Kuwas"]},
   // GROUP F
-  "Netherlands":   {flag:"🇳🇱",fifa:1800,conf:"UEFA",str:89,form:["w","w","w","w","d"],color:"#FF6600",coach:"Ronald Koeman",style:"Total football, pressing",stars:["Virgil van Dijk","Frenkie de Jong","Cody Gakpo","Memphis Depay"]},
-  "Japan":         {flag:"🇯🇵",fifa:1580,conf:"AFC",str:68,form:["w","w","w","d","w"],color:"#BC002D",coach:"Hajime Moriyasu",style:"Fast pressing, technical",stars:["Daichi Kamada","Kaoru Mitoma","Takehiro Tomiyasu","Ritsu Doan"]},
-  "Tunisia":       {flag:"🇹🇳",fifa:1450,conf:"CAF",str:57,form:["w","l","d","w","l"],color:"#E70013",coach:"Jalel Kadri",style:"Defensive, counter",stars:["Hannibal Mejbri","Wahbi Khazri","Naïm Sliti","Ellyes Skhiri"]},
-  "Sweden":        {flag:"🇸🇪",fifa:1570,conf:"UEFA",str:64,form:["w","w","d","w","w"],color:"#006AA7",coach:"Jon Dahl Tomasson",style:"Physical, direct",stars:["Viktor Gyökeres","Alexander Isak","Emil Forsberg","Robin Quaison"]},
+  "Netherlands":   {flag:"🇳🇱",fifa:1754,conf:"UEFA",str:89,form:["w","w","w","w","d"],color:"#FF6600",coach:"Ronald Koeman",style:"Total football, pressing",stars:["Virgil van Dijk","Frenkie de Jong","Cody Gakpo","Memphis Depay"]},
+  "Japan":         {flag:"🇯🇵",fifa:1662,conf:"AFC",str:68,form:["w","w","w","d","w"],color:"#BC002D",coach:"Hajime Moriyasu",style:"Fast pressing, technical",stars:["Daichi Kamada","Takefusa Kubo","Takehiro Tomiyasu","Ritsu Doan"]},
+  "Tunisia":       {flag:"🇹🇳",fifa:1476,conf:"CAF",str:57,form:["w","l","d","w","l"],color:"#E70013",coach:"Sabri Lamouchi",style:"Defensive, counter",stars:["Hannibal Mejbri","Montassar Talbi","Elias Achouri","Ellyes Skhiri"]},
+  "Sweden":        {flag:"🇸🇪",fifa:1510,conf:"UEFA",str:64,form:["w","w","d","w","w"],color:"#006AA7",coach:"Graham Potter",style:"Physical, direct",stars:["Viktor Gyökeres","Alexander Isak","Anthony Elanga","Victor Lindelöf"]},
   // GROUP G
-  "Belgium":       {flag:"🇧🇪",fifa:1700,conf:"UEFA",str:76,form:["w","d","w","w","l"],color:"#EF3340",coach:"Domenico Tedesco",style:"Technical, positional",stars:["Kevin De Bruyne","Romelu Lukaku","Thibaut Courtois","Leandro Trossard"]},
-  "Iran":          {flag:"🇮🇷",fifa:1540,conf:"AFC",str:63,form:["w","d","w","l","w"],color:"#239F40",coach:"Amir Ghalenoei",style:"Defensive, counter",stars:["Mehdi Taremi","Sardar Azmoun","Alireza Beiranvand","Ali Gholizadeh"]},
-  "Egypt":         {flag:"🇪🇬",fifa:1490,conf:"CAF",str:61,form:["d","w","w","w","l"],color:"#CE1126",coach:"Hossam El-Badry",style:"Organized, counter",stars:["Mohamed Salah","Ahmed El-Shenawy","Trezeguet","Omar Marmoush"]},
-  "New Zealand":   {flag:"🇳🇿",fifa:1220,conf:"OFC",str:43,form:["w","l","d","l","d"],color:"#000000",coach:"Darren Bazeley",style:"Organized, compact",stars:["Joe Bell","Liberato Cacace","Callan Elliot","Chris Wood"]},
+  "Belgium":       {flag:"🇧🇪",fifa:1742,conf:"UEFA",str:76,form:["w","d","w","w","l"],color:"#EF3340",coach:"Rudi Garcia",style:"Technical, positional",stars:["Kevin De Bruyne","Romelu Lukaku","Thibaut Courtois","Leandro Trossard"]},
+  "Iran":          {flag:"🇮🇷",fifa:1620,conf:"AFC",str:63,form:["w","d","w","l","w"],color:"#239F40",coach:"Amir Ghalenoei",style:"Defensive, counter",stars:["Mehdi Taremi","Mehdi Ghayedi","Alireza Beiranvand","Alireza Jahanbakhsh"]},
+  "Egypt":         {flag:"🇪🇬",fifa:1562,conf:"CAF",str:61,form:["d","w","w","w","l"],color:"#CE1126",coach:"Hossam Hassan",style:"Organized, counter",stars:["Mohamed Salah","Mohamed El Shenawy","Trezeguet","Omar Marmoush"]},
+  "New Zealand":   {flag:"🇳🇿",fifa:1276,conf:"OFC",str:43,form:["w","l","d","l","d"],color:"#000000",coach:"Darren Bazeley",style:"Organized, compact",stars:["Joe Bell","Liberato Cacace","Callan Elliot","Chris Wood"]},
   // GROUP H
-  "Spain":         {flag:"🇪🇸",fifa:1850,conf:"UEFA",str:92,form:["w","w","w","w","d"],color:"#AA151B",coach:"Luis de la Fuente",style:"Tiki-taka, positional play",stars:["Pedri","Rodri","Lamine Yamal","Dani Olmo"]},
-  "Uruguay":       {flag:"🇺🇾",fifa:1760,conf:"CONMEBOL",str:82,form:["w","w","w","d","w"],color:"#5EB6E4",coach:"Marcelo Bielsa",style:"Garra Charrúa, pressing",stars:["Federico Valverde","Darwin Núñez","Ronald Araújo","Rodrigo Bentancur"]},
-  "Saudi Arabia":  {flag:"🇸🇦",fifa:1470,conf:"AFC",str:60,form:["w","d","w","l","w"],color:"#006C35",coach:"Roberto Mancini",style:"Organized, counter",stars:["Salem Al-Dawsari","Mohammed Al-Owais","Ali Al-Bulayhi","Firas Al-Buraikan"]},
-  "Cape Verde":    {flag:"🇨🇻",fifa:1380,conf:"CAF",str:51,form:["w","w","d","l","w"],color:"#003893",coach:"Bubista",style:"Athletic, counter",stars:["Garry Rodrigues","Ryan Mendes","Stopira","Steven Fortes"]},
+  "Spain":         {flag:"🇪🇸",fifa:1875,conf:"UEFA",str:92,form:["w","w","w","w","d"],color:"#AA151B",coach:"Luis de la Fuente",style:"Tiki-taka, positional play",stars:["Pedri","Rodri","Lamine Yamal","Dani Olmo"]},
+  "Uruguay":       {flag:"🇺🇾",fifa:1673,conf:"CONMEBOL",str:82,form:["w","w","w","d","w"],color:"#5EB6E4",coach:"Marcelo Bielsa",style:"Garra Charrúa, pressing",stars:["Federico Valverde","Darwin Núñez","Ronald Araújo","Rodrigo Bentancur"]},
+  "Saudi Arabia":  {flag:"🇸🇦",fifa:1424,conf:"AFC",str:60,form:["w","d","w","l","w"],color:"#006C35",coach:"Georgios Donis",style:"Organized, counter",stars:["Salem Al-Dawsari","Mohammed Al-Owais","Saud Abdulhamid","Firas Al-Buraikan"]},
+  "Cape Verde":    {flag:"🇨🇻",fifa:1371,conf:"CAF",str:51,form:["w","w","d","l","w"],color:"#003893",coach:"Bubista",style:"Athletic, counter",stars:["Garry Rodrigues","Ryan Mendes","Stopira","Logan Costa"]},
   // GROUP I
-  "France":        {flag:"🇫🇷",fifa:1870,conf:"UEFA",str:96,form:["w","w","w","w","w"],color:"#002395",coach:"Didier Deschamps",style:"Counter-attack, physicality",stars:["Kylian Mbappé","Antoine Griezmann","N'Golo Kanté","Aurélien Tchouaméni"]},
-  "Senegal":       {flag:"🇸🇳",fifa:1650,conf:"CAF",str:73,form:["w","d","w","w","w"],color:"#00853F",coach:"Aliou Cissé",style:"Physical, direct, set pieces",stars:["Sadio Mané","Édouard Mendy","Idrissa Gueye","Ismaïla Sarr"]},
-  "Norway":        {flag:"🇳🇴",fifa:1600,conf:"UEFA",str:69,form:["w","w","w","w","d"],color:"#EF2B2D",coach:"Ståle Solbakken",style:"Direct, physical",stars:["Erling Haaland","Martin Ødegaard","Alexander Sørloth","Sander Berge"]},
-  "Iraq":          {flag:"🇮🇶",fifa:1360,conf:"AFC",str:49,form:["d","l","w","d","w"],color:"#007A3D",coach:"Jesús Casas",style:"Organized, physical",stars:["Aymen Hussein","Ahmed Yasin","Ali Al-Hamadi","Mohanad Ali"]},
+  "France":        {flag:"🇫🇷",fifa:1871,conf:"UEFA",str:96,form:["w","w","w","w","w"],color:"#002395",coach:"Didier Deschamps",style:"Counter-attack, physicality",stars:["Kylian Mbappé","Ousmane Dembélé","N'Golo Kanté","Aurélien Tchouaméni"]},
+  "Senegal":       {flag:"🇸🇳",fifa:1684,conf:"CAF",str:73,form:["w","d","w","w","w"],color:"#00853F",coach:"Pape Thiaw",style:"Physical, direct, set pieces",stars:["Sadio Mané","Édouard Mendy","Idrissa Gueye","Ismaïla Sarr"]},
+  "Norway":        {flag:"🇳🇴",fifa:1557,conf:"UEFA",str:69,form:["w","w","w","w","d"],color:"#EF2B2D",coach:"Ståle Solbakken",style:"Direct, physical",stars:["Erling Haaland","Martin Ødegaard","Alexander Sørloth","Sander Berge"]},
+  "Iraq":          {flag:"🇮🇶",fifa:1446,conf:"AFC",str:49,form:["d","l","w","d","w"],color:"#007A3D",coach:"Graham Arnold",style:"Organized, physical",stars:["Aymen Hussein","Zidane Iqbal","Ali Al-Hamadi","Mohanad Ali"]},
   // GROUP J
-  "Argentina":     {flag:"🇦🇷",fifa:1855,conf:"CONMEBOL",str:95,form:["w","w","w","w","w"],color:"#74ACDF",coach:"Lionel Scaloni",style:"Possession, transition",stars:["Lionel Messi","Julián Álvarez","Rodrigo De Paul","Enzo Fernández"]},
-  "Austria":       {flag:"🇦🇹",fifa:1560,conf:"UEFA",str:65,form:["w","d","w","l","w"],color:"#ED2939",coach:"Ralf Rangnick",style:"Gegenpressing, aggressive",stars:["Marcel Sabitzer","David Alaba","Christoph Baumgartner","Stefan Posch"]},
-  "Algeria":       {flag:"🇩🇿",fifa:1490,conf:"CAF",str:62,form:["w","w","d","w","l"],color:"#006233",coach:"Vladimir Petkovic",style:"Technical, counter",stars:["Riyad Mahrez","Islam Slimani","Youcef Atal","Andy Delort"]},
-  "Jordan":        {flag:"🇯🇴",fifa:1310,conf:"AFC",str:46,form:["l","d","w","l","d"],color:"#007A3D",coach:"Hussein Ammouta",style:"Compact, defensive",stars:["Mahmoud Albahar","Musa Al-Tamari","Yazan Al-Naimat","Omar Al-Soma"]},
+  "Argentina":     {flag:"🇦🇷",fifa:1877,conf:"CONMEBOL",str:95,form:["w","w","w","w","w"],color:"#74ACDF",coach:"Lionel Scaloni",style:"Possession, transition",stars:["Lionel Messi","Julián Álvarez","Rodrigo De Paul","Enzo Fernández"]},
+  "Austria":       {flag:"🇦🇹",fifa:1597,conf:"UEFA",str:65,form:["w","d","w","l","w"],color:"#ED2939",coach:"Ralf Rangnick",style:"Gegenpressing, aggressive",stars:["Marcel Sabitzer","David Alaba","Konrad Laimer","Stefan Posch"]},
+  "Algeria":       {flag:"🇩🇿",fifa:1571,conf:"CAF",str:62,form:["w","w","d","w","l"],color:"#006233",coach:"Vladimir Petkovic",style:"Technical, counter",stars:["Riyad Mahrez","Amine Gouiri","Rayan Aït-Nouri","Mohamed Amoura"]},
+  "Jordan":        {flag:"🇯🇴",fifa:1388,conf:"AFC",str:46,form:["l","d","w","l","d"],color:"#007A3D",coach:"Jamal Sellami",style:"Compact, defensive",stars:["Ali Olwan","Musa Al-Tamari","Mahmoud Al-Mardi","Yazan Al-Arab"]},
   // GROUP K
-  "Portugal":      {flag:"🇵🇹",fifa:1800,conf:"UEFA",str:90,form:["w","w","w","w","w"],color:"#006600",coach:"Roberto Martínez",style:"Attacking, possession",stars:["Cristiano Ronaldo","Bruno Fernandes","Rafael Leão","Bernardo Silva"]},
-  "Colombia":      {flag:"🇨🇴",fifa:1710,conf:"CONMEBOL",str:79,form:["w","w","w","d","w"],color:"#FCD116",coach:"Néstor Lorenzo",style:"Pressing, technical",stars:["James Rodríguez","Luis Díaz","Jhon Duran","Richard Ríos"]},
-  "Uzbekistan":    {flag:"🇺🇿",fifa:1380,conf:"AFC",str:52,form:["w","l","w","d","w"],color:"#1EB53A",coach:"Srecko Katanec",style:"Organized, technical",stars:["Eldor Shomurodov","Abbosbek Fayzullaev","Jaloliddin Masharipov","Dostonbek Khamdamov"]},
-  "DR Congo":      {flag:"🇨🇩",fifa:1350,conf:"CAF",str:51,form:["d","w","l","d","w"],color:"#007FFF",coach:"Sébastien Desabre",style:"Athletic, direct",stars:["Chancel Mbemba","Arthur Masuaku","Yoane Wissa","Silas Katompa"]},
+  "Portugal":      {flag:"🇵🇹",fifa:1768,conf:"UEFA",str:90,form:["w","w","w","w","w"],color:"#006600",coach:"Roberto Martínez",style:"Attacking, possession",stars:["Cristiano Ronaldo","Bruno Fernandes","Rafael Leão","Bernardo Silva"]},
+  "Colombia":      {flag:"🇨🇴",fifa:1698,conf:"CONMEBOL",str:79,form:["w","w","w","d","w"],color:"#FCD116",coach:"Néstor Lorenzo",style:"Pressing, technical",stars:["James Rodríguez","Luis Díaz","Jhon Arias","Richard Ríos"]},
+  "Uzbekistan":    {flag:"🇺🇿",fifa:1459,conf:"AFC",str:52,form:["w","l","w","d","w"],color:"#1EB53A",coach:"Fabio Cannavaro",style:"Organized, technical",stars:["Eldor Shomurodov","Abbosbek Fayzullaev","Abdukodir Khusanov","Dostonbek Khamdamov"]},
+  "DR Congo":      {flag:"🇨🇩",fifa:1474,conf:"CAF",str:51,form:["d","w","l","d","w"],color:"#007FFF",coach:"Sébastien Desabre",style:"Athletic, direct",stars:["Chancel Mbemba","Arthur Masuaku","Yoane Wissa","Cédric Bakambu"]},
   // GROUP L
-  "England":       {flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",fifa:1810,conf:"UEFA",str:88,form:["w","w","d","w","w"],color:"#003B6F",coach:"Thomas Tuchel",style:"Direct, pressing, physical",stars:["Jude Bellingham","Harry Kane","Bukayo Saka","Phil Foden"]},
-  "Croatia":       {flag:"🇭🇷",fifa:1640,conf:"UEFA",str:74,form:["d","w","w","w","l"],color:"#FF0000",coach:"Zlatko Dalić",style:"Midfield dominance, organized",stars:["Luka Modrić","Ivan Perišić","Mateo Kovačić","Joško Gvardiol"]},
-  "Panama":        {flag:"🇵🇦",fifa:1390,conf:"CONCACAF",str:55,form:["d","w","d","w","l"],color:"#DA121A",coach:"Thomas Christiansen",style:"Defensive, counter",stars:["Ismael Díaz","Adalberto Carrasquilla","Freddie Hall","Cecilio Waterman"]},
-  "Ghana":         {flag:"🇬🇭",fifa:1430,conf:"CAF",str:56,form:["l","w","d","w","l"],color:"#006B3F",coach:"Otto Addo",style:"Athletic, direct",stars:["Mohammed Kudus","Thomas Partey","Jordan Ayew","Antoine Semenyo"]}
+  "England":       {flag:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",fifa:1828,conf:"UEFA",str:88,form:["w","w","d","w","w"],color:"#003B6F",coach:"Thomas Tuchel",style:"Direct, pressing, physical",stars:["Jude Bellingham","Harry Kane","Bukayo Saka","Declan Rice"]},
+  "Croatia":       {flag:"🇭🇷",fifa:1715,conf:"UEFA",str:74,form:["d","w","w","w","l"],color:"#FF0000",coach:"Zlatko Dalić",style:"Midfield dominance, organized",stars:["Luka Modrić","Ivan Perišić","Mateo Kovačić","Joško Gvardiol"]},
+  "Panama":        {flag:"🇵🇦",fifa:1539,conf:"CONCACAF",str:55,form:["d","w","d","w","l"],color:"#DA121A",coach:"Thomas Christiansen",style:"Defensive, counter",stars:["Ismael Díaz","Adalberto Carrasquilla","Michael Amir Murillo","Cecilio Waterman"]},
+  "Ghana":         {flag:"🇬🇭",fifa:1347,conf:"CAF",str:56,form:["l","w","d","w","l"],color:"#006B3F",coach:"Carlos Queiroz",style:"Athletic, direct",stars:["Iñaki Williams","Thomas Partey","Jordan Ayew","Antoine Semenyo"]}
 };
 
 // Team -> group lookup
@@ -623,7 +623,7 @@ function simulateGroups(runs=SIM_RUNS, rng=Math.random){
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// LIVE TICKER
+// RESULTS TICKER
 // ═══════════════════════════════════════════════════════════════════════════
 const TICKER_ITEMS = [
   "🇲🇽 <strong>Mexico 2–0 South Africa</strong> · Group A · FT",
@@ -632,9 +632,10 @@ const TICKER_ITEMS = [
   "🇶🇦 <strong>Qatar 1–1 Switzerland</strong> · Group B · FT",
   "🇧🇷 <strong>Brazil 1–1 Morocco</strong> · Group C · FT",
   "🇺🇸 <strong>United States 4–1 Paraguay</strong> · Group D · FT",
-  "⏰ Group E–L matches begin June 13–15, 2026",
-  "🏆 <strong>World Cup Final:</strong> July 19 · MetLife Stadium, New Jersey",
-  "📊 Round of 32 begins June 28 · New WC format this year",
+  "🇪🇸 <strong>Spain 2–0 France</strong> · Semi-final · FT",
+  "🇦🇷 <strong>Argentina 2–1 England</strong> · Semi-final · FT",
+  "🏴󠁧󠁢󠁥󠁮󠁧󠁿 <strong>England 6–4 France</strong> · Third place · FT",
+  "🏆 <strong>Spain 1–0 Argentina</strong> · Final, July 19 · After extra time",
   "🌍 Record 48 teams · 104 matches across USA, Canada & Mexico"
 ];
 function initTicker(){
@@ -801,7 +802,7 @@ function renderResults(homeKey, awayKey, h, a, p, stage){
         <div class="ai-icon">🧠</div>
         <div>
           <div class="ai-title">Expert AI Analysis</div>
-          <div class="ai-sub">Powered by Claude · Tactical deep-dive · Generating…</div>
+          <div class="ai-sub">Generating…</div>
         </div>
       </div>
       <div id="ai-body"><div class="ai-loading"><div class="spinner"></div> Generating expert analysis…</div></div>
@@ -814,7 +815,7 @@ function renderResults(homeKey, awayKey, h, a, p, stage){
 const AI_PROVIDERS = {
   gemini: {
     label: 'Google Gemini (free tier) ★',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     keyHint: 'AIza…',
     keyUrl: 'https://aistudio.google.com/apikey',
     free: true,
@@ -825,7 +826,7 @@ const AI_PROVIDERS = {
         body:{
           system_instruction:{parts:[{text:sys}]},
           contents:[{role:'user',parts:[{text:user}]}],
-          generationConfig:{maxOutputTokens:900,temperature:0.7}
+          generationConfig:{maxOutputTokens:4096,temperature:0.7}
         }
       };
     },
@@ -833,7 +834,7 @@ const AI_PROVIDERS = {
   },
   openrouter: {
     label: 'OpenRouter (free models) ★',
-    model: 'deepseek/deepseek-chat-v3.1:free',
+    model: 'openrouter/free',
     keyHint: 'sk-or-…',
     keyUrl: 'https://openrouter.ai/keys',
     free: true,
@@ -841,14 +842,14 @@ const AI_PROVIDERS = {
       return {
         url:'https://openrouter.ai/api/v1/chat/completions',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`,'X-Title':'WC2026 Predictor'},
-        body:{model,max_tokens:900,messages:[{role:'system',content:sys},{role:'user',content:user}]}
+        body:{model,max_tokens:4096,messages:[{role:'system',content:sys},{role:'user',content:user}]}
       };
     },
     parse: parseOpenAI
   },
   groq: {
     label: 'Groq (free tier) ★',
-    model: 'llama-3.3-70b-versatile',
+    model: 'openai/gpt-oss-120b',
     keyHint: 'gsk_…',
     keyUrl: 'https://console.groq.com/keys',
     free: true,
@@ -856,7 +857,7 @@ const AI_PROVIDERS = {
       return {
         url:'https://api.groq.com/openai/v1/chat/completions',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
-        body:{model,max_tokens:900,messages:[{role:'system',content:sys},{role:'user',content:user}]}
+        body:{model,max_tokens:4096,messages:[{role:'system',content:sys},{role:'user',content:user}]}
       };
     },
     parse: parseOpenAI
@@ -871,14 +872,14 @@ const AI_PROVIDERS = {
       return {
         url:'https://api.anthropic.com/v1/messages',
         headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-        body:{model,max_tokens:900,system:sys,messages:[{role:'user',content:user}]}
+        body:{model,max_tokens:4096,system:sys,messages:[{role:'user',content:user}]}
       };
     },
     parse(d){ return d?.content?.map(c=>c.text||'').join('') || ''; }
   },
   openai: {
     label: 'OpenAI (paid · may need proxy)',
-    model: 'gpt-4o-mini',
+    model: 'gpt-6-luna',
     keyHint: 'sk-…',
     keyUrl: 'https://platform.openai.com/api-keys',
     free: false,
@@ -886,7 +887,7 @@ const AI_PROVIDERS = {
       return {
         url:'https://api.openai.com/v1/chat/completions',
         headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
-        body:{model,max_tokens:900,messages:[{role:'system',content:sys},{role:'user',content:user}]}
+        body:{model,max_completion_tokens:4096,messages:[{role:'system',content:sys},{role:'user',content:user}]}
       };
     },
     parse: parseOpenAI
@@ -929,7 +930,7 @@ async function fetchAnalysis(homeKey, awayKey, h, a, p, stage){
     if(text && text.trim()){
       const paras = text.trim().split(/\n\n+/).filter(Boolean).map(t=>`<p>${escapeHtml(t)}</p>`).join('');
       document.getElementById('ai-body').innerHTML = `<div class="ai-body">${paras}</div>`;
-      document.querySelector('#ai-section .ai-sub').textContent = `Powered by ${provider.label.replace(/ ★| \(.*\)/,'')} (${escapeHtml(model)}) · Tactical expert analysis`;
+      document.querySelector('#ai-section .ai-sub').textContent = `Powered by ${provider.label.replace(/ ★| \(.*\)/,'')} (${model}) · Tactical expert analysis`;
     } else { throw new Error('no content'); }
   } catch(e){
     renderAiFallback(homeKey,awayKey,p,`Powered by model stats (AI call failed: ${escapeHtml((e&&e.message)||'error')} — check key/model or CORS; see README)`);
@@ -945,7 +946,7 @@ function renderAiFallback(homeKey,awayKey,p,subText){
     ? 'neither side, with a draw the most likely outcome'
     : p.winner+'.';
   document.getElementById('ai-body').innerHTML =
-    `<div class="ai-body"><p>Statistical model above provides the core prediction. ${escapeHtml(homeKey)} vs ${escapeHtml(awayKey)} is a ${p.confidence>60?'fairly decisive':'evenly matched'} encounter on paper — the FIFA points, form and strength data favour ${verdict}</p></div>`;
+    `<div class="ai-body"><p>Statistical model above provides the core prediction. ${escapeHtml(homeKey)} vs ${escapeHtml(awayKey)} is a ${Math.abs(p.probs.home-p.probs.away)>0.25?'one-sided':'close'} match on paper — the FIFA points, form and strength data favour ${verdict}</p></div>`;
   document.querySelector('#ai-section .ai-sub').textContent = subText;
 }
 
@@ -1095,8 +1096,11 @@ function renderTeamsTab(){
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════
 function setTeamAndPredict(k){
-  document.getElementById('sel-home').value = k;
+  const sh = document.getElementById('sel-home'), sa = document.getElementById('sel-away');
+  if(sa.value===k) sa.value = sh.value;   // never show a team against itself
+  sh.value = k;
   updateTeamDisplay('home');
+  updateTeamDisplay('away');
   document.getElementById('results-area').style.display='none';
   showTab('predict', document.querySelectorAll('.tab')[0]);
 }

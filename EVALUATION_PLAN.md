@@ -45,4 +45,4 @@ The marks do not change after the results are seen. A failed mark is reported as
 
 ## Changes
 
-None.
+- **January 1, 2027, after the results were seen:** a review found wrong FIFA points, coaches and players in the app data. They were corrected from public sources. The marks and the planned score are not changed: the script still uses the June 18 data, now in `evaluation/team_inputs_2026-06-18.json`. A second score with the corrected data is reported as not planned.
